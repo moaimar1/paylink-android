@@ -28,9 +28,9 @@
 html,body{margin:0;height:100%;background:var(--page);font-family:var(--font);color:var(--text);overflow:hidden;overscroll-behavior:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 svg{display:block;fill:currentColor}
-#phone{container-type:inline-size;position:fixed;left:0;right:0;top:0;margin:0 auto;width:100%;max-width:440px;height:100vh;height:100dvh;height:var(--ph,100dvh);background:var(--bg);overflow:hidden;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)}
+#phone{container-type:inline-size;position:fixed;left:0;right:0;top:0;margin:0 auto;width:100%;max-width:min(100%,600px);height:100vh;height:100dvh;height:var(--ph,100dvh);background:var(--bg);overflow:hidden;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)}
 /* --ph (set in JS) is the screen height WITHOUT the keyboard, so the phone never shrinks or slides when the keyboard opens: only the dialog moves */
-@media(min-width:600px){#phone{position:relative;height:min(900px,96vh);height:min(900px,96dvh);margin-top:2vh;border-radius:34px;box-shadow:0 0 0 8px #151516,0 20px 60px #000}}
+@media(min-width:600px) and (pointer:fine){#phone{max-width:440px;position:relative;height:min(900px,96vh);height:min(900px,96dvh);margin-top:2vh;border-radius:34px;box-shadow:0 0 0 8px #151516,0 20px 60px #000}}
 .ussd-wrap{transition:bottom .18s ease!important}
 @media(prefers-reduced-motion:reduce){.ussd-wrap{transition:none!important}}
 
@@ -113,7 +113,7 @@ svg{display:block;fill:currentColor}
 .ussd-dialog{width:80cqw;max-height:100%;overflow:auto;background:var(--dialog);border-radius:6cqw;padding:4.4cqw 0 0;box-shadow:0 12px 40px rgba(0,0,0,.55)}
 .demo-chip{display:inline-block;margin:0 4.8cqw 2.4cqw;font-size:max(9px,2.2cqw);letter-spacing:1px;color:var(--amber);border:1px solid var(--amberl);border-radius:10px;padding:2px 8px}
 .ussd-text{font-size:max(12px,2.9cqw);line-height:1.32;color:var(--dtext);word-break:break-word;padding:0 4.8cqw}
-.ussd-text .demo-banner{color:var(--amber)}
+.ussd-text .demo-banner{opacity:.75}
 .ussd-input{margin:7cqw 6cqw 0;border-bottom:max(1.5px,.4cqw) solid var(--dtext);cursor:text}
 .ufield{display:block;width:100%;min-height:8.5cqw;padding:1cqw 0;margin:0;background:transparent;border:0;border-radius:0;outline:0;color:var(--dtext);font:inherit;font-size:max(15px,3.3cqw);caret-color:var(--caret);-webkit-appearance:none;appearance:none}
 .ufield[hidden]{display:none}
@@ -202,7 +202,6 @@ svg{display:block;fill:currentColor}
     <div class="dim"></div>
     <div class="ussd-wrap">
       <div class="ussd-dialog" role="dialog" aria-modal="true" aria-live="polite">
-        <div class="demo-chip">DEMO · SIMULATED · NO REAL MONEY</div>
         <div class="ussd-text" id="uText"></div>
         <div class="ussd-input" id="uInput"></div>
         <div class="ussd-hint" id="uHint"></div>
@@ -839,8 +838,7 @@ function render() {
   showField(sc);
   uErr.textContent = S.error;
   uHint.textContent = sc.hint || '';
-  uBack.style.display = S.stack.length ? '' : 'none';
-  $('.demo-chip').style.display = (S.screen === 'complete' || S.screen === 'topDone') ? 'none' : '';
+  uBack.style.display = 'none';        // Back button removed: use the numbered 'Back' options in the menus
   uSend.disabled = S.busy; uBack.disabled = S.busy;
   dlg.scrollTop = dlg.scrollHeight;
   if (typeof updateLayout === 'function' && fieldsEl.contains(document.activeElement)) updateLayout();
@@ -922,7 +920,7 @@ function focusField() {                                      // call inside a ta
  * Android (Chrome) resizes the page; iOS shrinks/pans the visual viewport.
  * Either way, #phone is sized to the visible area, so the keyboard never
  * covers the dialog, and the popup moves up while a field is focused. */
-const vv = window.visualViewport, mobileMQ = window.matchMedia('(max-width:599px)'), touchMQ = window.matchMedia('(pointer:coarse)');
+const vv = window.visualViewport, mobileMQ = window.matchMedia('(max-width:599px), (pointer:coarse)'), touchMQ = window.matchMedia('(pointer:coarse)');
 const wrapEl = $('.ussd-wrap'), dlgEl = $('.ussd-dialog');
 let stableH = window.innerHeight, stableW = window.innerWidth;   // screen size WITHOUT the keyboard: the phone is always this tall
 let fbActive = false, fbTimer = null;   // fallback: this browser never reported the keyboard
